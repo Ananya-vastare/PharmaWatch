@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f8f4">
+  <title>PharmaWatch — Drug Recall Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <main class="main-content">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="brand-mark">P</div>
+          <div>
+            <div class="brand-name">PharmaWatch</div>
+            <div class="brand-caption">DRUG RECALL INTELLIGENCE</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <label class="limit-control" for="limit">
+            <span>IMPORT SIZE</span>
+            <select id="limit">
+              <option value="100">100 records</option>
+              <option value="250">250 records</option>
+              <option value="500">500 records</option>
+              <option value="1000">1,000 records</option>
+            </select>
+          </label>
+          <button class="primary-btn" id="syncBtn" type="button">
+            <span class="button-icon">↻</span> Sync FDA data
+          </button>
+        </div>
+      </header>
+
+      <section class="intro-row">
+        <div>
+          <div class="eyebrow">PUBLIC FDA DATA · DRUG ENFORCEMENT</div>
+          <h1>See the connections<br><span>behind drug recalls.</span></h1>
+          <p class="subhead">Explore recall patterns across manufacturers, reasons and FDA classifications.</p>
+        </div>
+        <div class="source-stamp">
+          <span class="live-dot"></span>
+          <div><strong>openFDA source</strong><small>Drug Enforcement API</small></div>
+        </div>
+      </section>
+
+      <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+
+      <section class="metric-grid" aria-label="Recall summary">
+        <article class="metric-card metric-total">
+          <div class="metric-label"><span class="metric-symbol">▤</span> Total stored recalls</div>
+          <strong id="total">—</strong>
+          <small>Records in your local database</small>
+        </article>
+        <article class="metric-card">
+          <div class="metric-label"><span class="metric-symbol symbol-red">!</span> Class I</div>
+          <strong id="class1">—</strong>
+          <small>Highest-risk classification</small>
+        </article>
+        <article class="metric-card">
+          <div class="metric-label"><span class="metric-symbol symbol-amber">Ⅱ</span> Class II</div>
+          <strong id="class2">—</strong>
+          <small>Moderate-risk classification</small>
+        </article>
+        <article class="metric-card">
+          <div class="metric-label"><span class="metric-symbol symbol-green">Ⅲ</span> Class III</div>
+          <strong id="class3">—</strong>
+          <small>Lowest-risk classification</small>
+        </article>
+      </section>
+
+      <section class="network-section panel">
+        <div class="section-heading network-heading">
+          <div>
+            <div class="eyebrow">INTERACTIVE RELATIONSHIP MAP</div>
+            <h2>The Recall Network</h2>
+            <p class="section-description">Follow the links between recalling firms, recall reasons and FDA classifications. Select any node to investigate its records.</p>
+          </div>
+          <button class="quiet-btn" id="resetGraph" type="button">Reset view <span>↺</span></button>
+        </div>
+        <div class="network-legend">
+          <span><i class="legend-company"></i> Manufacturer</span>
+          <span><i class="legend-reason"></i> Recall reason</span>
+          <span><i class="legend-class"></i> Classification</span>
+          <span class="legend-hint">Drag nodes · Scroll to zoom · Click to filter</span>
+        </div>
+        <div id="networkChart" role="img" aria-label="Interactive network graph linking manufacturers, recall reasons and classifications">
+          <div class="chart-placeholder"><span class="placeholder-orbit"></span><strong>Preparing your recall network…</strong><small>Sync FDA records or wait for stored records to load.</small></div>
+        </div>
+        <div class="network-insight" id="networkInsight">
+          <span class="insight-icon">✳</span>
+          <span>Click a manufacturer, reason or classification node to filter the recall explorer below.</span>
+        </div>
+      </section>
+
+      <section class="explorer-section" id="recalls">
+        <div class="section-heading explorer-heading">
+          <div>
+            <div class="eyebrow">INVESTIGATION DESK</div>
+            <h2>Explore recall records</h2>
+            <p class="section-description">Search the imported FDA records and open any case for its full details.</p>
+          </div>
+          <a class="export-btn" href="/api/export"><span>↓</span> Export CSV</a>
+        </div>
+
+        <form class="filter-bar" id="queryForm">
+          <label class="search-field" for="search">
+            <span class="search-icon">⌕</span>
+            <input id="search" type="search" placeholder="Search product, manufacturer, reason or recall number…" autocomplete="off">
+          </label>
+          <label class="select-field" for="classification">
+            <span>CLASSIFICATION</span>
+            <select id="classification">
+              <option value="">All classes</option>
+              <option value="CLASS I">Class I</option>
+              <option value="CLASS II">Class II</option>
+              <option value="CLASS III">Class III</option>
+              <option value="UNKNOWN">Unknown</option>
+            </select>
+          </label>
+          <label class="select-field sort-field" for="sortOrder">
+            <span>SORT BY</span>
+            <select id="sortOrder">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="class">Classification</option>
+            </select>
+          </label>
+          <button class="clear-btn" type="button" id="clearSearch">Clear</button>
+        </form>
+
+        <div class="results-meta">
+          <span id="recordCount">0 matching records</span>
+          <span id="activeFilter" class="active-filter hidden"></span>
+        </div>
+        <div id="recordGrid" class="record-grid">
+          <div class="empty-state">No records loaded yet. Select “Sync FDA data” to import records from openFDA.</div>
+        </div>
+        <button class="load-more-btn hidden" id="loadMore" type="button">Show more records <span>↓</span></button>
+      </section>
+
+
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
