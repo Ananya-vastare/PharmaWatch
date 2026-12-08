@@ -55,6 +55,9 @@ The frontend uses these existing routes; no additional backend service is requir
 ```bash
 pytest -q
 ```
+## Results
+<img width="1245" height="275" alt="Screenshot 2026-12-08 165940" src="https://github.com/user-attachments/assets/b05cd57d-2ce5-4821-873f-4dd94dba4b8f" />
+<img width="1216" height="783" alt="Screenshot 2026-12-08 170735" src="https://github.com/user-attachments/assets/32564cbc-3d70-4bb3-aa10-6523439fed30" />
 
 ## Notes
 
